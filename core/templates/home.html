@@ -1,11 +1,30 @@
 {% extends "base.html" %}
 {% load i18n %}
 
-{% block title %}{% trans "LabourLink" %}{% endblock %}
-
 {% block content %}
-  <h1 class="h3">{% trans "LabourLink is running" %}</h1>
-  <p class="mb-0">
-    {% trans "The project shell is ready. Account screens come in the next phase." %}
-  </p>
+  <h1 class="h3">{% trans "Hiring migrant workers in two clear steps" %}</h1>
+  <p>{% trans "Owners choose a contractor. Contractors hire workers." %}</p>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h5">{% trans "Worker" %}</h2>
+        <p>{% trans "Find jobs and answer offers." %}</p>
+        <a class="btn btn-success" href="{% url 'accounts:register' %}?role=migrant">{% trans "Register as a worker" %}</a>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h5">{% trans "Contractor" %}</h2>
+        <p>{% trans "Take on projects and hire workers." %}</p>
+        <a class="btn btn-success" href="{% url 'accounts:register' %}?role=contractor">{% trans "Register as a contractor" %}</a>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="h5">{% trans "Owner" %}</h2>
+        <p>{% trans "Post a project and choose a contractor." %}</p>
+        <a class="btn btn-success" href="{% url 'accounts:register' %}?role=owner">{% trans "Register as an owner" %}</a>
+      </div></div>
+    </div>
+  </div>
 {% endblock %}

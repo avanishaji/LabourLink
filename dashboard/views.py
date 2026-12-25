@@ -1,1 +1,49 @@
-"""Role dashboards are added in a later phase."""
+"""Placeholder dashboards. Each later phase adds real content."""
+
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import redirect, render
+from django.views.decorators.cache import never_cache
+
+from accounts.models import User
+from core.permissions import role_required
+
+DASHBOARDS = {
+    User.Role.MIGRANT: "dashboard:migrant",
+    User.Role.CONTRACTOR: "dashboard:contractor",
+    User.Role.OWNER: "dashboard:owner",
+    User.Role.ADMIN: "dashboard:admin",
+}
+
+
+@login_required
+def home(request):
+    """Send each person to the dashboard for their role."""
+    target = DASHBOARDS.get(request.user.role)
+    if target is None:
+        raise PermissionDenied
+    return redirect(target)
+
+
+@never_cache
+@role_required(User.Role.MIGRANT)
+def migrant(request):
+    return render(request, "dashboard/migrant.html")
+
+
+@never_cache
+@role_required(User.Role.CONTRACTOR)
+def contractor(request):
+    return render(request, "dashboard/contractor.html")
+
+
+@never_cache
+@role_required(User.Role.OWNER)
+def owner(request):
+    return render(request, "dashboard/owner.html")
+
+
+@never_cache
+@role_required(User.Role.ADMIN)
+def admin_home(request):
+    return render(request, "dashboard/admin.html")

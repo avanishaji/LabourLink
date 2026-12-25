@@ -92,6 +92,14 @@ DATABASES = {
 
 AUTH_USER_MODEL = "accounts.User"
 
+# Login, lockout and sessions
+AUTHENTICATION_BACKENDS = ["accounts.backends.LockoutBackend"]
+LOGIN_URL = "accounts:login"
+SESSION_COOKIE_AGE = 2 * 60 * 60  # 2 hours without activity
+SESSION_SAVE_EVERY_REQUEST = True
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",

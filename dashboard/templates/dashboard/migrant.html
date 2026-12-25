@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Worker dashboard" %}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% trans "Worker dashboard" %}</h1>
+  <p>{% blocktrans with name=user.full_name %}Welcome, {{ name }}.{% endblocktrans %}</p>
+  <p><strong>{% trans "Verification:" %}</strong> {{ user.get_verification_status_display }}</p>
+  <p>{% trans "Your profile, jobs and offers will appear here." %}</p>
+{% endblock %}

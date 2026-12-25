@@ -1,6 +1,6 @@
 # LabourLink
 
-LabourLink is a website for hiring migrant workers in two steps: an owner chooses one contractor, and that contractor hires migrants. This repository is at Phase 0: the Django project, the eight apps, the custom user model, and the shared page shell.
+LabourLink is a website for hiring migrant workers in two steps: an owner chooses one contractor, and that contractor hires migrants. This repository is at Phase 1A: registration, login, lockout and placeholder dashboards.
 
 ## What you need
 
@@ -50,8 +50,9 @@ At the `mysql>` prompt, run these statements. Replace `choose_a_password` with a
 
 ```sql
 CREATE DATABASE labourlink CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'labourlink_user'@'localhost' IDENTIFIED BY 'choose_a_password';
-GRANT ALL PRIVILEGES ON labourlink.* TO 'labourlink_user'@'localhost';
+CREATE USER 'labourlink'@'localhost' IDENTIFIED BY 'choose_a_password';
+GRANT ALL PRIVILEGES ON labourlink.* TO 'labourlink'@'localhost';
+GRANT ALL PRIVILEGES ON test_labourlink.* TO 'labourlink'@'localhost';
 FLUSH PRIVILEGES;
 EXIT;
 ```
@@ -89,7 +90,7 @@ python manage.py runserver
 
 Leave that command running. In the Windows browser, open `http://127.0.0.1:8000/`.
 
-You should see the LabourLink header and the text “LabourLink is running”. There is no registration or login page yet.
+You should see the LabourLink header and the text “LabourLink is running”. Use Register or Log in at the top of the page.
 
 Stop the site with Ctrl+C.
 
@@ -102,3 +103,9 @@ python manage.py createsuperuser
 ```
 
 Django asks for the mobile number, full name, and password. The password must be at least 8 characters. The command sets the role to admin and records the consent time itself.
+
+## Run the tests
+
+```bash
+python manage.py test
+```

@@ -14,7 +14,20 @@
   <header class="border-bottom">
     <nav class="navbar bg-light">
       <div class="container">
-        <span class="navbar-brand mb-0 h1">{% trans "LabourLink" %}</span>
+        <a class="navbar-brand mb-0 h1" href="{% url 'home' %}">{% trans "LabourLink" %}</a>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          {% if user.is_authenticated %}
+            <a class="btn btn-link" href="{% url 'dashboard:home' %}">{% trans "Dashboard" %}</a>
+            <span>{{ user.full_name }}</span>
+            <form method="post" action="{% url 'accounts:logout' %}">
+              {% csrf_token %}
+              <button class="btn btn-outline-secondary" type="submit">{% trans "Log out" %}</button>
+            </form>
+          {% else %}
+            <a class="btn btn-outline-success" href="{% url 'accounts:login' %}">{% trans "Log in" %}</a>
+            <a class="btn btn-success" href="{% url 'accounts:register' %}">{% trans "Register" %}</a>
+          {% endif %}
+        </div>
       </div>
     </nav>
   </header>

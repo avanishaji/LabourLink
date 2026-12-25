@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Admin dashboard" %}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% trans "Admin dashboard" %}</h1>
+  <p>{% blocktrans with name=user.full_name %}Welcome, {{ name }}.{% endblocktrans %}</p>
+
+  <p>{% trans "Verification and user management will appear here." %}</p>
+{% endblock %}
