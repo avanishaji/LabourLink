@@ -5,5 +5,13 @@
   <h1 class="h3">{% trans "Worker dashboard" %}</h1>
   <p>{% blocktrans with name=user.full_name %}Welcome, {{ name }}.{% endblocktrans %}</p>
   <p><strong>{% trans "Verification:" %}</strong> {{ user.get_verification_status_display }}</p>
-  <p>{% trans "Your profile, jobs and offers will appear here." %}</p>
+  {% if missing %}
+    <div class="alert alert-warning">{% trans "Before applying for jobs, add:" %} {{ missing|join:", " }}.</div>
+  {% else %}
+    <div class="alert alert-success">{% trans "Your profile has the details needed to apply." %}</div>
+  {% endif %}
+  <a class="btn btn-success" href="{% url 'accounts:profile' %}">{% trans "My profile" %}</a>
+  <a class="btn btn-outline-success" href="{% url 'accounts:skills' %}">{% trans "My skills" %}</a>
+  <a class="btn btn-outline-success" href="{% url 'accounts:experience' %}">{% trans "Work experience" %}</a>
+  <p class="mt-3">{% trans "Jobs and offers will appear here." %}</p>
 {% endblock %}

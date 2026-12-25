@@ -1,6 +1,6 @@
 # LabourLink
 
-LabourLink is a website for hiring migrant workers in two steps: an owner chooses one contractor, and that contractor hires migrants. This repository is at Phase 1A: registration, login, lockout and placeholder dashboards.
+LabourLink is a website for hiring migrant workers in two steps: an owner chooses one contractor, and that contractor hires migrants. This repository is at Phase 1B: registration, login, profiles, skills and work experience.
 
 ## What you need
 
@@ -109,3 +109,5 @@ Django asks for the mobile number, full name, and password. The password must be
 ```bash
 python manage.py test
 ```
+
+After pulling new code, run `python manage.py migrate`.

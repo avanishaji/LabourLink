@@ -6,4 +6,5 @@
   <p>{% blocktrans with name=user.full_name %}Welcome, {{ name }}.{% endblocktrans %}</p>
   <p><strong>{% trans "Verification:" %}</strong> {{ user.get_verification_status_display }}</p>
   <p>{% trans "Your projects will appear here." %}</p>
+  <a class="btn btn-success" href="{% url 'accounts:profile' %}">{% trans "My profile" %}</a>
 {% endblock %}

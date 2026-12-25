@@ -127,3 +127,103 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self):
         return f"{self.full_name} ({self.mobile})"
+
+
+class Gender(models.TextChoices):
+    MALE = "MALE", "Male"
+    FEMALE = "FEMALE", "Female"
+    OTHER = "OTHER", "Other"
+
+
+class MigrantProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.PROTECT, related_name="migrant_profile")
+    date_of_birth = models.DateField(null=True, blank=True)
+    gender = models.CharField(max_length=10, choices=Gender.choices, blank=True)
+    home_state = models.ForeignKey(
+        "core.State", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    current_district = models.ForeignKey(
+        "core.District", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    address = models.TextField(blank=True)
+    emergency_name = models.CharField(max_length=100, blank=True)
+    emergency_mobile = models.CharField(max_length=10, blank=True, validators=[mobile_validator])
+    qualifications = models.TextField(blank=True)
+    languages = models.CharField(max_length=200, blank=True)
+
+    def __str__(self):
+        return f"Migrant profile of {self.user}"
+
+
+class ContractorProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.PROTECT, related_name="contractor_profile")
+    business_name = models.CharField(max_length=150, blank=True)
+    licence_no = models.CharField(max_length=50, blank=True)
+    years_experience = models.PositiveSmallIntegerField(null=True, blank=True)
+    district = models.ForeignKey(
+        "core.District", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    address = models.TextField(blank=True)
+    description = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"Contractor profile of {self.user}"
+
+
+class OwnerProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.PROTECT, related_name="owner_profile")
+    organisation = models.CharField(max_length=150, blank=True)
+    district = models.ForeignKey(
+        "core.District", on_delete=models.PROTECT, null=True, blank=True, related_name="+"
+    )
+    address = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"Owner profile of {self.user}"
+
+
+class MigrantSkill(models.Model):
+    migrant = models.ForeignKey(MigrantProfile, on_delete=models.CASCADE, related_name="skills")
+    skill = models.ForeignKey("core.Skill", on_delete=models.PROTECT, related_name="+")
+    experience_years = models.PositiveSmallIntegerField(null=True, blank=True)
+    is_preferred = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["skill__name"]
+        constraints = [
+            models.UniqueConstraint(fields=["migrant", "skill"], name="unique_migrant_skill")
+        ]
+
+
+class MigrantPreferredDistrict(models.Model):
+    migrant = models.ForeignKey(
+        MigrantProfile, on_delete=models.CASCADE, related_name="preferred_districts"
+    )
+    district = models.ForeignKey("core.District", on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["migrant", "district"], name="unique_migrant_district"
+            )
+        ]
+
+
+class WorkExperience(models.Model):
+    migrant = models.ForeignKey(MigrantProfile, on_delete=models.CASCADE, related_name="experiences")
+    job_title = models.CharField(max_length=100)
+    employer = models.CharField(max_length=150, blank=True)
+    district_text = models.CharField("place", max_length=100, blank=True)
+    start_date = models.DateField()
+    end_date = models.DateField(null=True, blank=True)
+    description = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-start_date"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(end_date__isnull=True)
+                | models.Q(end_date__gte=models.F("start_date")),
+                name="experience_ends_after_start",
+            )
+        ]

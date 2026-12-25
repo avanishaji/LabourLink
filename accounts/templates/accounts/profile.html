@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "My profile" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">{% trans "My profile" %}</h1>
+  <p>{% trans "Mobile:" %} {{ user.mobile }} · {% trans "Verification:" %} {{ user.get_verification_status_display }}</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% include "accounts/_fields.html" with form=account_form %}
+    {% include "accounts/_fields.html" with form=profile_form %}
+    <button class="btn btn-success" type="submit">{% trans "Save profile" %}</button>
+  </form>
+</div></div>
+{% endblock %}

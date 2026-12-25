@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 
 from accounts.models import User
+from accounts.services import get_profile, missing_for_job_application
 from core.permissions import role_required
 
 DASHBOARDS = {
@@ -28,7 +29,8 @@ def home(request):
 @never_cache
 @role_required(User.Role.MIGRANT)
 def migrant(request):
-    return render(request, "dashboard/migrant.html")
+    missing = missing_for_job_application(get_profile(request.user))
+    return render(request, "dashboard/migrant.html", {"missing": missing})
 
 
 @never_cache

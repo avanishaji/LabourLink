@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Work experience" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">{% trans "Work experience" %}</h1>
+  <a class="btn btn-success mb-3" href="{% url 'accounts:experience_add' %}">{% trans "Add experience" %}</a>
+  {% for item in experiences %}
+    <div class="card mb-2"><div class="card-body">
+      <h2 class="h6">{{ item.job_title }}{% if item.employer %} · {{ item.employer }}{% endif %}</h2>
+      <p class="mb-2">{{ item.start_date }} – {{ item.end_date|default:_("now") }}{% if item.district_text %} · {{ item.district_text }}{% endif %}</p>
+      <div class="d-flex gap-2">
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'accounts:experience_edit' item.pk %}">{% trans "Edit" %}</a>
+        <form method="post" action="{% url 'accounts:experience_delete' item.pk %}" onsubmit="return confirm('Delete this entry?')">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger">{% trans "Delete" %}</button></form>
+      </div>
+    </div></div>
+  {% empty %}
+    <p>{% trans "No work experience added yet." %}</p>
+  {% endfor %}
+</div></div>
+{% endblock %}
