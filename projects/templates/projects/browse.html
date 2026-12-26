@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Open projects" %}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% trans "Open projects" %}</h1>
+  <form class="row g-2 align-items-end mb-3">
+    {% for field in form %}<div class="col-md-3"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>{% endfor %}
+    <div class="col-12"><button class="btn btn-success">{% trans "Search" %}</button> <a class="btn btn-link" href="{% url 'projects:browse' %}">{% trans "Clear" %}</a></div>
+  </form>
+  <div class="list-group">
+    {% for p in page %}
+      <a class="list-group-item list-group-item-action" href="{% url 'projects:detail' p.pk %}">
+        <strong>{{ p.name }}</strong><br>{{ p.district }} · {{ p.start_date|date:"d M Y" }} – {{ p.end_date|date:"d M Y" }}</a>
+    {% empty %}<p>{% trans "No open projects found." %}</p>{% endfor %}
+  </div>
+  <nav class="d-flex gap-3 mt-3">
+    {% if page.has_previous %}<a href="?{{ params }}&page={{ page.previous_page_number }}">{% trans "Previous" %}</a>{% endif %}
+    {% if page.has_next %}<a href="?{{ params }}&page={{ page.next_page_number }}">{% trans "Next" %}</a>{% endif %}
+  </nav>
+{% endblock %}

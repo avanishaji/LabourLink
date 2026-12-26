@@ -8,4 +8,6 @@
   <p>{% trans "Your projects and vacancies will appear here." %}</p>
   <a class="btn btn-success" href="{% url 'accounts:profile' %}">{% trans "My profile" %}</a>
   <a class="btn btn-outline-success" href="{% url 'verification:mine' %}">{% trans "My documents" %}</a>
+  <a class="btn btn-outline-success" href="{% url 'projects:browse' %}">{% trans "Find projects" %}</a>
+  <a class="btn btn-outline-success" href="{% url 'projects:applications' %}">{% trans "My applications" %}</a>
 {% endblock %}

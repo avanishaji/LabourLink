@@ -1,6 +1,6 @@
 # LabourLink
 
-LabourLink is a website for hiring migrant workers in two steps: an owner chooses one contractor, and that contractor hires migrants. This repository is at Phase 1: accounts, profiles, identity verification and notifications.
+LabourLink is a website for hiring migrant workers in two steps: an owner chooses one contractor, and that contractor hires migrants. This repository is at Phase 2: accounts, verification, projects and contractor selection.
 
 ## What you need
 

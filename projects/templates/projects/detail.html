@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">{{ project.name }}</h1>
+  {% include "projects/_summary.html" %}
+
+  {% if is_owner %}
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% if can_edit %}<a class="btn btn-outline-secondary" href="{% url 'projects:edit' project.pk %}">{% trans "Edit" %}</a>{% endif %}
+      {% if project.status == "DRAFT" %}
+        <form method="post" action="{% url 'projects:publish' project.pk %}">{% csrf_token %}<button class="btn btn-success">{% trans "Publish" %}</button></form>
+      {% endif %}
+      {% if project.status == "AWARDED" %}
+        <form method="post" action="{% url 'projects:complete' project.pk %}" onsubmit="return confirm('{% trans "Mark this project completed?" %}')">{% csrf_token %}<button class="btn btn-success">{% trans "Mark completed" %}</button></form>
+      {% endif %}
+    </div>
+    {% if selected %}
+      <div class="alert alert-success">{% trans "Selected contractor:" %} {{ selected.contractor.user.full_name }} · {{ selected.contractor.user.mobile }} {{ selected.contractor.user.email|default:"" }}</div>
+    {% endif %}
+
+    {% if project.status != "DRAFT" %}
+      <h2 class="h5">{% trans "Contractor applications" %}</h2>
+      {% for a in applications %}
+        <div class="card mb-2"><div class="card-body">
+          <h3 class="h6">{{ a.contractor.user.full_name }}{% if a.contractor.business_name %} · {{ a.contractor.business_name }}{% endif %}
+            <span class="badge text-bg-secondary">{{ a.get_status_display }}</span></h3>
+          <p class="mb-1">{% trans "Can bring:" %} {{ a.workforce_capacity }}{% if a.contractor.years_experience is not None %} · {% trans "Years of experience:" %} {{ a.contractor.years_experience }}{% endif %}{% if a.contractor.district %} · {{ a.contractor.district }}{% endif %}</p>
+          <p class="mb-1">{{ a.proposal|linebreaksbr }}</p>
+          {% if a.experience_note %}<p class="mb-1">{{ a.experience_note }}</p>{% endif %}
+          {% if a.contractor.description %}<p class="mb-1">{{ a.contractor.description }}</p>{% endif %}
+          {% if project.status == "OPEN" and a.status == "SUBMITTED" %}
+            <form method="post" action="{% url 'projects:select' project.pk a.pk %}" onsubmit="return confirm('{% trans "Select this contractor? The others will be rejected." %}')">{% csrf_token %}
+              <button class="btn btn-sm btn-success">{% trans "Select contractor" %}</button></form>
+          {% endif %}
+        </div></div>
+      {% empty %}<p>{% trans "No applications yet." %}</p>{% endfor %}
+    {% endif %}
+
+    {% if project.status == "DRAFT" or project.status == "OPEN" or project.status == "AWARDED" %}
+      <h2 class="h6 mt-4">{% trans "Cancel project" %}</h2>
+      <form method="post" action="{% url 'projects:cancel' project.pk %}" onsubmit="return confirm('{% trans "Cancel this project? This cannot be undone." %}')">{% csrf_token %}
+        <label class="form-label" for="reason">{% trans "Reason" %}</label>
+        <textarea class="form-control mb-2" id="reason" name="reason" rows="2" required maxlength="500"></textarea>
+        <button class="btn btn-outline-danger">{% trans "Cancel project" %}</button>
+      </form>
+    {% endif %}
+  {% elif mine %}
+    <div class="alert alert-info">{% trans "Your application:" %} <strong>{{ mine.get_status_display }}</strong></div>
+    {% if mine.status == "SELECTED" %}
+      <p>{% trans "Owner contact:" %} {{ project.owner.user.full_name }} · {{ project.owner.user.mobile }} {{ project.owner.user.email|default:"" }}</p>
+    {% endif %}
+    {% if mine.status == "SUBMITTED" %}
+      <form method="post" action="{% url 'projects:withdraw' mine.pk %}" onsubmit="return confirm('{% trans "Withdraw? You cannot apply again." %}')">{% csrf_token %}
+        <button class="btn btn-outline-danger">{% trans "Withdraw application" %}</button></form>
+    {% endif %}
+  {% elif form %}
+    <h2 class="h5">{% trans "Apply to this project" %}</h2>
+    {% if user.verification_status != "VERIFIED" %}
+      <div class="alert alert-warning">{% trans "You must be verified before applying." %} <a href="{% url 'verification:mine' %}">{% trans "My documents" %}</a></div>
+    {% else %}
+      <form method="post" novalidate>{% csrf_token %}
+        {% include "accounts/_fields.html" %}
+        <button class="btn btn-success">{% trans "Send application" %}</button>
+      </form>
+    {% endif %}
+  {% endif %}
+</div></div>
+{% endblock %}

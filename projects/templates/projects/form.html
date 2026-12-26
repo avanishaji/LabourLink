@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Project" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">{% if is_new %}{% trans "New project" %}{% else %}{% trans "Edit project" %}{% endif %}</h1>
+  {% if mode == "limited" %}<div class="alert alert-info">{% trans "A contractor has applied, so only the description and address can change." %}</div>{% endif %}
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "accounts/_fields.html" %}
+    {% if formset %}
+      <h2 class="h5">{% trans "Workers needed" %}</h2>
+      <p>{% trans "Leave unused rows empty. Save to get more empty rows." %}</p>
+      {{ formset.management_form }}
+      {% for row in formset %}
+        <div class="card mb-2"><div class="card-body pb-0">
+          {% include "accounts/_fields.html" with form=row %}
+        </div></div>
+      {% endfor %}
+    {% endif %}
+    <button class="btn btn-success" type="submit">{% trans "Save" %}</button>
+    <a class="btn btn-link" href="{% url 'projects:mine' %}">{% trans "Back" %}</a>
+  </form>
+</div></div>
+{% endblock %}

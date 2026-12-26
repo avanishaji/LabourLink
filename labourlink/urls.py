@@ -7,5 +7,6 @@ urlpatterns = [
     path("dashboard/", include("dashboard.urls")),
     path("notifications/", include("notifications.urls")),
     path("", include("verification.urls")),
+    path("", include("projects.urls")),
     path("", include("core.urls")),
 ]

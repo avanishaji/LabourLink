@@ -1,0 +1,7 @@
+{% load i18n %}
+<p><span class="badge text-bg-secondary">{{ project.get_status_display }}</span>
+  {{ project.district }} · {{ project.start_date|date:"d M Y" }} – {{ project.end_date|date:"d M Y" }}</p>
+<p>{{ project.description|linebreaksbr }}</p>
+<p><strong>{% trans "Work address:" %}</strong> {{ project.address }}</p>
+<h2 class="h5">{% trans "Workers needed" %}</h2>
+<ul>{% for r in requirements %}<li>{{ r.skill }}: {{ r.workers_required }}{% if r.notes %} ({{ r.notes }}){% endif %}</li>{% empty %}<li>{% trans "Not added yet." %}</li>{% endfor %}</ul>

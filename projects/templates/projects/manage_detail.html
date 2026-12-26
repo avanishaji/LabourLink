@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ project.name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">{{ project.name }}</h1>
+  <p>{% trans "Owner:" %} <a href="{% url 'dashboard:user' project.owner.user.pk %}">{{ project.owner.user.full_name }}</a></p>
+  {% include "projects/_summary.html" %}
+  {% if project.cancel_reason %}<p>{% trans "Cancelled because:" %} {{ project.cancel_reason }}</p>{% endif %}
+  <h2 class="h5">{% trans "Contractor applications" %}</h2>
+  <ul>{% for a in applications %}<li><a href="{% url 'dashboard:user' a.contractor.user.pk %}">{{ a.contractor.user.full_name }}</a> · {{ a.get_status_display }}</li>{% empty %}<li>{% trans "None" %}</li>{% endfor %}</ul>
+  {% if project.status == "AWARDED" %}
+    <h2 class="h5">{% trans "Remove contractor and reopen" %}</h2>
+    <form method="post" novalidate onsubmit="return confirm('{% trans "Remove the contractor?" %}')">{% csrf_token %}
+      {% include "accounts/_fields.html" %}
+      <button class="btn btn-outline-danger">{% trans "Remove contractor" %}</button></form>
+  {% endif %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Projects" %}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% trans "Projects" %}</h1>
+  <div class="list-group">
+    {% for p in page %}
+      <a class="list-group-item list-group-item-action" href="{% url 'projects:manage_detail' p.pk %}">{{ p.name }} · {{ p.owner.user.full_name }} · {{ p.district }} · {{ p.get_status_display }}</a>
+    {% empty %}<p>{% trans "No projects yet." %}</p>{% endfor %}
+  </div>
+  {% include "_pages.html" %}
+{% endblock %}

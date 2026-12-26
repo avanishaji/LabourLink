@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "My projects" %}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% trans "My projects" %}</h1>
+  <a class="btn btn-success mb-3" href="{% url 'projects:new' %}">{% trans "Create project" %}</a>
+  <div class="list-group">
+    {% for p in page %}
+      <a class="list-group-item list-group-item-action" href="{% url 'projects:detail' p.pk %}">
+        <strong>{{ p.name }}</strong> <span class="badge text-bg-secondary">{{ p.get_status_display }}</span>
+        {% if p.waiting %}<span class="badge text-bg-success">{{ p.waiting }} {% trans "new application(s)" %}</span>{% endif %}
+      </a>
+    {% empty %}<p>{% trans "You have no projects yet." %}</p>{% endfor %}
+  </div>
+  {% include "_pages.html" %}
+{% endblock %}
