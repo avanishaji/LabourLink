@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Review document" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="h3">{% trans "Review document" %}</h1>
+  <p>{{ document.user.full_name }} · {{ document.user.mobile }} · {{ document.user.get_role_display }}<br>
+     {{ document.get_doc_type_display }} · {{ document.get_status_display }}</p>
+  {% if document.file %}
+    <p><a class="btn btn-outline-success" href="{% url 'verification:file' document.pk %}" target="_blank" rel="noopener">{% trans "Open the file" %}</a></p>
+    {% if document.is_current %}
+    <form method="post" novalidate>{% csrf_token %}
+      {% include "accounts/_fields.html" %}
+      <button class="btn btn-success" type="submit">{% trans "Save decision" %}</button>
+    </form>
+    {% endif %}
+  {% else %}
+    <p>{% trans "The file has been deleted." %}</p>
+  {% endif %}
+  <p><a href="{% url 'verification:queue' %}">{% trans "Back to the queue" %}</a></p>
+</div></div>
+{% endblock %}

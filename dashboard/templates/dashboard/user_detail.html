@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ person.full_name }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">{{ person.full_name }}</h1>
+  <p>{{ person.mobile }} · {{ person.email|default:"" }}<br>
+     {{ person.get_role_display }} · {{ person.get_account_status_display }} · {{ person.get_verification_status_display }}</p>
+  <dl class="row">{% for label, value in details %}<dt class="col-sm-4">{{ label }}</dt><dd class="col-sm-8">{{ value }}</dd>{% endfor %}</dl>
+  <h2 class="h5">{% trans "Documents" %}</h2>
+  <ul>{% for item in documents %}<li><a href="{% url 'verification:review' item.pk %}">{{ item.get_doc_type_display }}</a> · {{ item.get_status_display }}</li>{% empty %}<li>{% trans "None" %}</li>{% endfor %}</ul>
+
+  <h2 class="h5">{% trans "Account status" %}</h2>
+  <form method="post" novalidate onsubmit="return confirm('{% trans "Change this account?" %}')">{% csrf_token %}
+    {% include "accounts/_fields.html" with form=status_form %}
+    <button class="btn btn-warning" type="submit">{% trans "Apply" %}</button>
+  </form>
+
+  <h2 class="h5 mt-4">{% trans "Temporary password" %}</h2>
+  {% if temporary_password %}
+    <div class="alert alert-success">{% trans "Tell the user now. It will not be shown again:" %} <code>{{ temporary_password }}</code></div>
+  {% endif %}
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "accounts/_fields.html" with form=password_form %}
+    <button class="btn btn-outline-danger" type="submit" name="reset" value="1">{% trans "Issue temporary password" %}</button>
+  </form>
+</div></div>
+{% endblock %}

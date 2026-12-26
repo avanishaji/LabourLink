@@ -18,6 +18,8 @@
         <div class="d-flex flex-wrap align-items-center gap-2">
           {% if user.is_authenticated %}
             <a class="btn btn-link" href="{% url 'dashboard:home' %}">{% trans "Dashboard" %}</a>
+            <a class="btn btn-link" href="{% url 'notifications:inbox' %}">{% trans "Notifications" %}{% if unread_count %} <span class="badge text-bg-danger">{{ unread_count }}</span>{% endif %}</a>
+            <a class="btn btn-link" href="{% url 'accounts:password' %}">{% trans "Password" %}</a>
             <span>{{ user.full_name }}</span>
             <form method="post" action="{% url 'accounts:logout' %}">
               {% csrf_token %}

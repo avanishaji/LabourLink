@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "My documents" %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">{% trans "My documents" %}</h1>
+  <p><strong>{% trans "Verification:" %}</strong> {{ user.get_verification_status_display }}</p>
+  <ul class="list-group mb-4">
+    {% for item in documents %}
+      <li class="list-group-item">
+        <strong>{{ item.get_doc_type_display }}</strong> · {{ item.get_status_display }}
+        {% if item.rejection_reason %}<div class="text-danger">{% trans "Reason:" %} {{ item.rejection_reason }}</div>{% endif %}
+        {% if item.file %}<a href="{% url 'verification:file' item.pk %}" target="_blank" rel="noopener">{% trans "View file" %}</a>{% endif %}
+      </li>
+    {% empty %}
+      <li class="list-group-item">{% trans "No documents yet. Upload a government ID to get verified." %}</li>
+    {% endfor %}
+  </ul>
+  <h2 class="h5">{% trans "Upload" %}</h2>
+  <p>{% trans "A new upload replaces the earlier file. A new ID is checked again." %}</p>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+    {% include "accounts/_fields.html" %}
+    <button class="btn btn-success" type="submit">{% trans "Upload" %}</button>
+  </form>
+</div></div>
+{% endblock %}

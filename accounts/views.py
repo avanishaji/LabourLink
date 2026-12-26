@@ -1,5 +1,6 @@
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
@@ -7,7 +8,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.decorators.http import require_POST
 
-from .forms import LoginForm, RegistrationForm
+from .forms import ChangePasswordForm, LoginForm, RegistrationForm
 from .services import RegistrationError, register_user
 
 BACKEND = "accounts.backends.LockoutBackend"
@@ -67,3 +68,21 @@ def logout_view(request):
     logout(request)
     messages.success(request, _("You have been logged out."))
     return redirect("accounts:login")
+
+
+@sensitive_post_parameters()
+@never_cache
+@login_required
+def change_password(request):
+    form = ChangePasswordForm(request.user, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        if form.cleaned_data["new_password1"] == form.cleaned_data["old_password"]:
+            form.add_error("new_password1", _("Choose a different password."))
+        else:
+            user = form.save()
+            user.must_change_password = False
+            user.save(update_fields=["must_change_password"])
+            update_session_auth_hash(request, user)  # stay logged in here only
+            messages.success(request, _("Your password has been changed."))
+            return redirect("dashboard:home")
+    return render(request, "accounts/password.html", {"form": form})

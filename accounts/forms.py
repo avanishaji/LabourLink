@@ -2,6 +2,7 @@
 
 from django import forms
 from django.contrib.auth import authenticate
+from django.contrib.auth.forms import PasswordChangeForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.utils import timezone
@@ -140,6 +141,10 @@ class LoginForm(BootstrapMixin, forms.Form):
                 raise ValidationError(_("This account is not active. Contact the administrator."))
             raise ValidationError(self.failed_message)
         return data
+
+
+class ChangePasswordForm(BootstrapMixin, PasswordChangeForm):
+    """Django's form: asks for the current password, then the new one twice."""
 
 
 DATE_WIDGET = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")

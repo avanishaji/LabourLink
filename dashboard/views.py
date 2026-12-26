@@ -8,6 +8,7 @@ from django.views.decorators.cache import never_cache
 from accounts.models import User
 from accounts.services import get_profile, missing_for_job_application
 from core.permissions import role_required
+from verification.models import IdentificationDocument
 
 DASHBOARDS = {
     User.Role.MIGRANT: "dashboard:migrant",
@@ -48,4 +49,7 @@ def owner(request):
 @never_cache
 @role_required(User.Role.ADMIN)
 def admin_home(request):
-    return render(request, "dashboard/admin.html")
+    people = User.objects.exclude(role=User.Role.ADMIN)
+    counts = [(label, people.filter(role=value).count()) for value, label in User.Role.choices[:3]]
+    pending = IdentificationDocument.objects.filter(status="PENDING", is_current=True).count()
+    return render(request, "dashboard/admin.html", {"counts": counts, "pending": pending})

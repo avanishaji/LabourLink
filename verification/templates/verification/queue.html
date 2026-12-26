@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Verification" %}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% trans "Verification" %}</h1>
+  <div class="mb-3 d-flex gap-2">
+    {% for value, label in statuses %}<a class="btn btn-sm {% if value == status %}btn-success{% else %}btn-outline-success{% endif %}" href="?status={{ value }}">{{ label }}</a>{% endfor %}
+  </div>
+  <div class="list-group">
+    {% for item in documents %}
+      <a class="list-group-item list-group-item-action" href="{% url 'verification:review' item.pk %}">
+        {{ item.user.full_name }} · {{ item.user.get_role_display }} · {{ item.get_doc_type_display }} · {{ item.created_at|date:"d M Y" }}
+      </a>
+    {% empty %}
+      <p>{% trans "Nothing here." %}</p>
+    {% endfor %}
+  </div>
+{% endblock %}

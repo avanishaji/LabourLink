@@ -3,7 +3,14 @@
 {% block title %}{% trans "Admin dashboard" %}{% endblock %}
 {% block content %}
   <h1 class="h3">{% trans "Admin dashboard" %}</h1>
-  <p>{% blocktrans with name=user.full_name %}Welcome, {{ name }}.{% endblocktrans %}</p>
-
-  <p>{% trans "Verification and user management will appear here." %}</p>
+  <div class="row g-3 mb-3">
+    {% for label, number in counts %}
+      <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="h3">{{ number }}</div>{{ label }}</div></div></div>
+    {% endfor %}
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="h3">{{ pending }}</div>{% trans "Pending documents" %}</div></div></div>
+  </div>
+  <a class="btn btn-success" href="{% url 'verification:queue' %}">{% trans "Verification" %}</a>
+  <a class="btn btn-outline-success" href="{% url 'dashboard:users' %}">{% trans "Users" %}</a>
+  <a class="btn btn-outline-success" href="{% url 'dashboard:activity' %}">{% trans "Activity log" %}</a>
+  <a class="btn btn-outline-secondary" href="{% url 'admin:index' %}">{% trans "Skills and places" %}</a>
 {% endblock %}

@@ -1,6 +1,6 @@
 # LabourLink
 
-LabourLink is a website for hiring migrant workers in two steps: an owner chooses one contractor, and that contractor hires migrants. This repository is at Phase 1B: registration, login, profiles, skills and work experience.
+LabourLink is a website for hiring migrant workers in two steps: an owner chooses one contractor, and that contractor hires migrants. This repository is at Phase 1: accounts, profiles, identity verification and notifications.
 
 ## What you need
 
@@ -111,3 +111,5 @@ python manage.py test
 ```
 
 After pulling new code, run `python manage.py migrate`.
+
+Use only made-up test files as documents. The `private_documents` folder is not committed to Git.

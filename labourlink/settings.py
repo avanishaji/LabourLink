@@ -54,6 +54,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "accounts.middleware.PasswordChangeRequiredMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -69,6 +70,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "notifications.context_processors.unread_count",
             ],
         },
     },
@@ -91,6 +93,9 @@ DATABASES = {
 }
 
 AUTH_USER_MODEL = "accounts.User"
+
+# Identity documents. Never public and never committed to Git.
+PRIVATE_DOCUMENT_ROOT = BASE_DIR / "private_documents"
 
 # Login, lockout and sessions
 AUTHENTICATION_BACKENDS = ["accounts.backends.LockoutBackend"]
