@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "My vacancies" %}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% trans "My vacancies" %}</h1>
+  <p>{% trans "To add a vacancy, open a project that was awarded to you." %} <a href="{% url 'projects:applications' %}">{% trans "My applications" %}</a></p>
+  <div class="list-group">
+    {% for job in page %}
+      <a class="list-group-item list-group-item-action" href="{% url 'jobs:detail' job.pk %}">
+        {% include "jobs/_card.html" %} <span class="badge text-bg-secondary">{{ job.get_status_display }}</span></a>
+    {% empty %}<p>{% trans "No vacancies yet." %}</p>{% endfor %}
+  </div>
+  {% include "_pages.html" %}
+{% endblock %}

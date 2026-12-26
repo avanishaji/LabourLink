@@ -13,6 +13,7 @@
   <a class="btn btn-success" href="{% url 'accounts:profile' %}">{% trans "My profile" %}</a>
   <a class="btn btn-outline-success" href="{% url 'accounts:skills' %}">{% trans "My skills" %}</a>
   <a class="btn btn-outline-success" href="{% url 'accounts:experience' %}">{% trans "Work experience" %}</a>
-  <p class="mt-3">{% trans "Jobs and offers will appear here." %}</p>
+  <p class="mt-3">{% trans "Your applications and offers will appear here." %}</p>
   <a class="btn btn-outline-success" href="{% url 'verification:mine' %}">{% trans "My documents" %}</a>
+  <a class="btn btn-success" href="{% url 'jobs:browse' %}">{% trans "Find jobs" %}</a>
 {% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ vacancy.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3">{{ vacancy.title }}</h1>
+  <p class="h4">₹{{ vacancy.wage_amount }} {{ vacancy.get_wage_period_display|lower }}</p>
+  {% if user.role == "CONTRACTOR" %}<p><span class="badge text-bg-secondary">{{ vacancy.get_status_display }}</span></p>{% endif %}
+  {% with person=vacancy.contractor_application.contractor %}
+  <dl class="row">
+    <dt class="col-sm-4">{% trans "Contractor" %}</dt><dd class="col-sm-8">{{ person.business_name|default:person.user.full_name }}</dd>
+    <dt class="col-sm-4">{% trans "Skill" %}</dt><dd class="col-sm-8">{{ vacancy.requirement.skill }}</dd>
+    <dt class="col-sm-4">{% trans "District" %}</dt><dd class="col-sm-8">{{ project.district }}</dd>
+    <dt class="col-sm-4">{% trans "Dates" %}</dt><dd class="col-sm-8">{{ vacancy.start_date|date:"d M Y" }} – {{ vacancy.end_date|date:"d M Y" }}</dd>
+    <dt class="col-sm-4">{% trans "Hours per day" %}</dt><dd class="col-sm-8">{{ vacancy.hours_per_day }}</dd>
+    <dt class="col-sm-4">{% trans "Openings" %}</dt><dd class="col-sm-8">{{ vacancy.openings }}</dd>
+    <dt class="col-sm-4">{% trans "Accommodation" %}</dt><dd class="col-sm-8">{{ vacancy.accommodation|yesno:_("Yes,No") }}</dd>
+    <dt class="col-sm-4">{% trans "Food" %}</dt><dd class="col-sm-8">{{ vacancy.food|yesno:_("Yes,No") }}</dd>
+    <dt class="col-sm-4">{% trans "Apply by" %}</dt><dd class="col-sm-8">{{ vacancy.apply_by|date:"d M Y" }}</dd>
+  </dl>
+  {% endwith %}
+  <h2 class="h5">{% trans "About the job" %}</h2><p>{{ vacancy.description|linebreaksbr }}</p>
+  <h2 class="h5">{% trans "Working conditions" %}</h2><p>{{ vacancy.conditions|linebreaksbr }}</p>
+
+  {% if user.role == "MIGRANT" %}
+    <div class="alert alert-info">{% trans "Applying for jobs is coming next." %}</div>
+    <a href="{% url 'jobs:browse' %}">{% trans "Back to jobs" %}</a>
+  {% elif can_manage %}
+    <div class="d-flex flex-wrap gap-2">
+      {% if vacancy.status == "OPEN" %}
+        <a class="btn btn-outline-secondary" href="{% url 'jobs:edit' vacancy.pk %}">{% trans "Edit" %}</a>
+        <form method="post" action="{% url 'jobs:close' vacancy.pk %}" onsubmit="return confirm('{% trans "Close this vacancy? It cannot be reopened." %}')">{% csrf_token %}<button class="btn btn-warning">{% trans "Close" %}</button></form>
+      {% endif %}
+      {% if vacancy.status != "CANCELLED" %}
+        <form method="post" action="{% url 'jobs:cancel' vacancy.pk %}" onsubmit="return confirm('{% trans "Cancel this vacancy? This cannot be undone." %}')">{% csrf_token %}<button class="btn btn-outline-danger">{% trans "Cancel vacancy" %}</button></form>
+      {% endif %}
+    </div>
+  {% endif %}
+</div></div>
+{% endblock %}

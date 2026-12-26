@@ -51,6 +51,18 @@
     {% if mine.status == "SELECTED" %}
       <p>{% trans "Owner contact:" %} {{ project.owner.user.full_name }} · {{ project.owner.user.mobile }} {{ project.owner.user.email|default:"" }}</p>
     {% endif %}
+    {% if vacancy_rows %}
+      <h2 class="h5">{% trans "Post vacancies" %}</h2>
+      <ul class="list-group mb-3">
+        {% for requirement, free in vacancy_rows %}
+          <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+            <span>{{ requirement.skill }} · {% trans "openings still free:" %} {{ free }}</span>
+            {% if free %}<a class="btn btn-sm btn-success" href="{% url 'jobs:new' requirement.pk %}">{% trans "Create vacancy" %}</a>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      <p><a href="{% url 'jobs:mine' %}">{% trans "My vacancies" %}</a></p>
+    {% endif %}
     {% if mine.status == "SUBMITTED" %}
       <form method="post" action="{% url 'projects:withdraw' mine.pk %}" onsubmit="return confirm('{% trans "Withdraw? You cannot apply again." %}')">{% csrf_token %}
         <button class="btn btn-outline-danger">{% trans "Withdraw application" %}</button></form>

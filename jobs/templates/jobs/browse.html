@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Find jobs" %}{% endblock %}
+{% block content %}
+  <h1 class="h3">{% trans "Find jobs" %}</h1>
+  <form class="row g-2 mb-3">
+    {% for field in form %}<div class="col-6 col-md-4"><label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}</div>{% endfor %}
+    <div class="col-12"><button class="btn btn-success">{% trans "Search" %}</button> <a class="btn btn-link" href="{% url 'jobs:browse' %}">{% trans "Clear" %}</a></div>
+  </form>
+  <div class="list-group">
+    {% for job in page %}
+      <a class="list-group-item list-group-item-action" href="{% url 'jobs:detail' job.pk %}">{% include "jobs/_card.html" %}</a>
+    {% empty %}<p>{% trans "No jobs found. Try removing a filter." %}</p>{% endfor %}
+  </div>
+  <nav class="d-flex gap-3 mt-3">
+    {% if page.has_previous %}<a href="?{{ params }}&page={{ page.previous_page_number }}">{% trans "Previous" %}</a>{% endif %}
+    {% if page.has_next %}<a href="?{{ params }}&page={{ page.next_page_number }}">{% trans "Next" %}</a>{% endif %}
+  </nav>
+{% endblock %}

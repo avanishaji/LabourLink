@@ -7,6 +7,12 @@ from django.utils import timezone
 from accounts.models import User
 from accounts.services import get_profile
 from dashboard.services import record_activity
+from jobs.seats import committed_seats
+from jobs.services import (
+    cancel_project_vacancies,
+    close_project_vacancies,
+    project_vacancies,
+)
 from notifications.services import notify
 
 from .models import ContractorApplication as Application
@@ -40,14 +46,9 @@ def _notify(user, kind, message, project):
     notify(user, kind, message, link=reverse("projects:detail", args=[project.pk]))
 
 
-def committed_seats(requirement):
-    """Seats already promised to workers. Vacancies arrive in Phase 3."""
-    return 0
-
-
 def has_vacancies(project):
-    """Vacancies arrive in Phase 3."""
-    return False
+    """Once a vacancy exists, the district and dates are locked."""
+    return project_vacancies(project).exists()
 
 
 def edit_mode(project):
@@ -189,6 +190,7 @@ def cancel_project(*, user, project_id, reason):
         application.save()
         _notify(application.contractor.user, "PROJECT_CANCELLED",
                 f"The project '{project.name}' was cancelled", project)
+    cancel_project_vacancies(project)
     project.status = Status.CANCELLED
     project.cancel_reason = reason
     project.save()
@@ -200,6 +202,7 @@ def complete_project(*, user, project_id):
     project = _own_project(user, project_id)
     if user.role != User.Role.OWNER or project.status != Status.AWARDED:
         raise ProjectError("Only an awarded project can be completed.")
+    close_project_vacancies(project)
     project.status = Status.COMPLETED
     project.save()
     _notify(project.awarded_application.contractor.user, "PROJECT_COMPLETED",
@@ -302,6 +305,7 @@ def remove_contractor(*, admin, project_id, reason, ip=None):
     application = project.awarded_application
     application.status, application.decided_at = AppStatus.TERMINATED, timezone.now()
     application.save()
+    cancel_project_vacancies(project)
     project.awarded_application = None
     project.status = Status.OPEN
     project.save()

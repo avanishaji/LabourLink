@@ -10,6 +10,7 @@ from accounts.models import User
 from accounts.services import get_profile
 from core.permissions import role_required
 from dashboard.services import client_ip
+from jobs.seats import committed_seats
 
 from . import services
 from .forms import (
@@ -204,6 +205,12 @@ def detail(request, pk):
             else:
                 messages.success(request, _("Application sent."))
                 return redirect("projects:detail", pk=pk)
+    if mine and mine.status == "SELECTED" and project.status == "AWARDED":
+        # Openings still free for each skill, for the selected contractor.
+        context["vacancy_rows"] = [
+            (r, max(r.workers_required - committed_seats(r), 0))
+            for r in context["requirements"]
+        ]
     context.update(mine=mine, form=form)
     return render(request, "projects/detail.html", context)
 
